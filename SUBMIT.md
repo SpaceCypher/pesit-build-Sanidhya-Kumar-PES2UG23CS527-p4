@@ -2,6 +2,11 @@
 
 ## How to run
 
+**Live (no setup), open in a browser:**
+**https://shadow-fax-assignment.vercel.app/serviceability?pincode=560020&cod_amount=1200**
+
+**Locally:**
+
 ```
 pip install -r requirements.txt && python app.py
 ```
@@ -44,4 +49,4 @@ it overridable with a `PORT` env var, which the end-to-end test uses to pick a f
 - Reload the data when the CSV changes, without a restart.
 - A batch endpoint (many pincodes per call) for sellers booking in bulk.
 - Structured request logs and metrics (e.g. rate of "COD denied" by reason).
-- Deploy it so the panel gets a public URL instead of localhost.
+- Add a custom domain and uptime monitoring for the deployed API.
