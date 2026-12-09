@@ -37,7 +37,7 @@ class ServiceabilityTest(unittest.TestCase):
 
     def test_duplicate_411001_is_most_restrictive(self):
         r = self.get("pincode=411001&cod_amount=100").get_json()
-        self.assertEqual((r["serviceable"], r["cod_allowed"], r["max_cod"]), (True, False, 0))
+        self.assertEqual((r["serviceable"], r["cod_allowed"], r["max_cod"]), (True, False, None))
 
     def test_blank_max_cod_denies_cod(self):
         r = self.get("pincode=411045&cod_amount=1").get_json()
@@ -54,7 +54,9 @@ class ServiceabilityTest(unittest.TestCase):
     def test_bad_inputs_400(self):
         for q in ["pincode=abc", "pincode=56002", "pincode=060020", "",
                   "pincode=560020&cod_amount=-5", "pincode=560020&cod_amount=x",
-                  "pincode=560020&cod_amount=nan", "pincode=560020&cod_amount=inf"]:
+                  "pincode=560020&cod_amount=nan", "pincode=560020&cod_amount=inf",
+                  "pincode=560020&cod_amount=1e3", "pincode=560020&cod_amount=10.123",
+                  "pincode=5%D9%A2%D9%A3456"]:  # Arabic-Indic digits
             self.assertEqual(self.get(q).status_code, 400, q)
 
     def test_decimal_amount(self):
@@ -88,6 +90,19 @@ class ServiceabilityTest(unittest.TestCase):
 
     def test_unknown_route_404(self):
         self.assertEqual(app.test_client().get("/nope").status_code, 404)
+
+    def test_amount_just_over_limit_not_rounded(self):
+        # float(5000.0000000000001) == 5000.0 used to approve this
+        self.assertEqual(self.get("pincode=560020&cod_amount=5000.0000000000001").status_code, 400)
+        self.assertFalse(self.get("pincode=560020&cod_amount=5000.01").get_json()["cod_allowed"])
+
+    def test_max_cod_hidden_when_cod_not_offered(self):
+        for pin in ("560023", "560014", "411045", "411001", "110001"):
+            self.assertIsNone(self.get(f"pincode={pin}&cod_amount=1").get_json()["max_cod"], pin)
+
+    def test_max_cod_shown_when_cod_offered(self):
+        self.assertEqual(self.get("pincode=560020&cod_amount=1").get_json()["max_cod"], 5000)
+        self.assertEqual(self.get("pincode=560020&cod_amount=9000").get_json()["max_cod"], 5000)
 
 
 class LoadRulesTest(unittest.TestCase):

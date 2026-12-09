@@ -19,8 +19,9 @@ Why not more: one endpoint over 29 rows. No DB, cache layer, service classes or 
 at startup makes every lookup O(1). Flask because the brief suggests it and it is one file.
 
 ## Request flow
-1. Validate `pincode`: exactly 6 digits, first digit 1–9. Otherwise **400**.
-2. Validate `cod_amount` (optional): a number ≥ 0. Otherwise **400**.
+1. Validate `pincode`: exactly 6 ASCII digits (`[0-9]`, since `\d` also matches non-ASCII digits), first digit 1–9. Otherwise **400**.
+2. Validate `cod_amount` (optional): ASCII digits with at most 2 decimals, parsed as `Decimal` (a float would round
+   5000.0000000000001 down to 5000). Otherwise **400**.
 3. Look up the pincode. If it is missing → 200, `serviceable=false`, reason "pincode not in coverage list".
 4. If `serviceable=N` → `serviceable=false`, `cod_allowed=false`.
 5. If `cod_allowed=N` → `cod_allowed=false`, reason "COD not offered at this pincode".
@@ -47,6 +48,8 @@ Response shape:
 - `cod_amount=0` counts as a valid COD amount, not a prepaid order.
 - An unknown pincode returns 200 with `serviceable=false`, not 404. "We don't deliver there" is a valid answer, not an error.
 - Bad input returns 400 with `{"error": ...}`.
+- `max_cod` is returned only when COD is offered at the pincode; otherwise it is `null`, so it can't be misread as a usable limit.
+- The CSV is read once at startup, so editing it needs a restart.
 - The CSV path is resolved relative to `app.py`, so it works from any working directory.
 
 ## Checks
