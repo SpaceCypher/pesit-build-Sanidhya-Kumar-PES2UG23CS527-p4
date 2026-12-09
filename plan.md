@@ -11,8 +11,9 @@ p4_pincodes.csv ──load once at startup──> dict[pincode -> Rule] ──> 
 | File | Role |
 |---|---|
 | `app.py` | CSV loader (`load_rules`), decision logic (`check`), Flask route |
-| `test_app.py` | unittest + Flask test client; one test per data quirk and validation rule |
-| `requirements.txt` | `flask` only |
+| `test_app.py` | Unit tests via the Flask test client: each data problem, validation rule and CSV-loading case |
+| `test_e2e.py` | End-to-end: starts `app.py` as a real process (free port via `PORT`, run from another directory) and calls it over HTTP |
+| `requirements.txt` | pinned `flask` and `pytest` |
 | `SUBMIT.md` | the five required sections |
 
 Why not more: one endpoint over 29 rows. No DB, cache layer, service classes or Docker. Loading the CSV into a dict
@@ -59,10 +60,15 @@ disabled, a non-serviceable pincode, an unknown pincode, the merged 411001 dupli
 560999 contradiction, bad pincode/amount → 400, and a missing amount.
 
 ## Commit plan (at least 3 commits required)
+What actually happened (8 commits):
 1. `chore: add data, problem statement and plan`
 2. `feat: add serviceability endpoint with CSV loader`
 3. `test: cover data quirks and input validation`
-4. `docs: add SUBMIT.md`
+4. `fix: move dev server off port 5000 used by AirPlay`
+5. `fix: treat blank COD limit as strictest when merging duplicates`
+6. `test: add unit edge cases and end-to-end HTTP tests`
+7. `fix: exact COD amount check, ASCII pincodes, hide unusable max_cod` (from the Codex review)
+8. `docs: add SUBMIT.md`
 
 ## End state
 - Run: `pip install -r requirements.txt && python app.py`
