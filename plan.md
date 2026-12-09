@@ -50,7 +50,7 @@ Response shape:
 - The CSV path is resolved relative to `app.py`, so it works from any working directory.
 
 ## Checks
-`python -m unittest -v` covers: a happy path, an amount over the limit, the inclusive boundary, a pincode with COD
+`python -m pytest -q` covers: a happy path, an amount over the limit, the inclusive boundary, a pincode with COD
 disabled, a non-serviceable pincode, an unknown pincode, the merged 411001 duplicate, the blank limit on 411045, the
 560999 contradiction, bad pincode/amount → 400, and a missing amount.
 
@@ -62,7 +62,7 @@ disabled, a non-serviceable pincode, an unknown pincode, the merged 411001 dupli
 
 ## End state
 - Run: `pip install -r requirements.txt && python app.py`
-- Try: http://127.0.0.1:5000/serviceability?pincode=560020&cod_amount=1200
+- Try: http://127.0.0.1:5050/serviceability?pincode=560020&cod_amount=1200
 - Public repo `pesit-build-<name>-<id>-p4`, pushed before 2:45 PM.
 
 ## With more time

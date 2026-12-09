@@ -77,4 +77,4 @@ def serviceability() -> Any:
 
 
 if __name__ == "__main__":
-    app.run(port=5000)
+    app.run(port=5050)  # 5000 is taken by macOS AirPlay Receiver
