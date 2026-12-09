@@ -1,5 +1,7 @@
 # P4: Pincode serviceability API
 
+Overview, API reference and file layout: [README.md](README.md). Design decisions: [plan.md](plan.md).
+
 ## How to run
 
 **Live (no setup), open in a browser:**
