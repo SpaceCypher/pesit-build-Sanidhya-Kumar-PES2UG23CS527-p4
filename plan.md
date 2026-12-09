@@ -60,21 +60,14 @@ disabled, a non-serviceable pincode, an unknown pincode, the merged 411001 dupli
 560999 contradiction, bad pincode/amount → 400, and a missing amount.
 
 ## Commit plan (at least 3 commits required)
-What actually happened (8 commits):
-1. `chore: add data, problem statement and plan`
-2. `feat: add serviceability endpoint with CSV loader`
-3. `test: cover data quirks and input validation`
-4. `fix: move dev server off port 5000 used by AirPlay`
-5. `fix: treat blank COD limit as strictest when merging duplicates`
-6. `test: add unit edge cases and end-to-end HTTP tests`
-7. `fix: exact COD amount check, ASCII pincodes, hide unusable max_cod` (from the Codex review)
-8. `docs: add SUBMIT.md`
+Small conventional commits as the work went: data and plan, endpoint, tests, then a fix commit per bug found
+(port clash, merge logic, the Codex review findings), then docs. See `git log --oneline` for the exact list.
 
 ## End state
-- Run: `pip install -r requirements.txt && python app.py`
-- Try: http://127.0.0.1:5050/serviceability?pincode=560020&cod_amount=1200
-- Public repo `pesit-build-<name>-<id>-p4`, pushed before 2:45 PM.
+- Live: https://shadow-fax-assignment.vercel.app/serviceability?pincode=560020&cod_amount=1200 (Vercel)
+- Local: `pip install -r requirements.txt && python app.py`, then http://127.0.0.1:5050/serviceability?pincode=560020&cod_amount=1200
+- Public repo `pesit-build-Sanidhya-Kumar-PES2UG23CS527-p4`, pushed before 2:45 PM.
 
 ## With more time
 Hot-reload the CSV when it changes, add a batch endpoint for many pincodes, structured logs and metrics,
-validate the CSV in CI (duplicates and blanks fail the build), and deploy to a public URL.
+validate the CSV in CI (duplicates and blanks fail the build), and connect Vercel to GitHub so pushes auto-deploy.

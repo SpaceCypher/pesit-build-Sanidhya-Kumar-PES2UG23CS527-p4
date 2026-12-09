@@ -1,6 +1,7 @@
 """End-to-end: boot the real server as a subprocess from a different cwd and hit it over HTTP."""
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -45,6 +46,7 @@ class EndToEndTest(unittest.TestCase):
         cls.proc.terminate()
         cls.proc.wait(timeout=5)
         cls.proc.stderr.close()
+        shutil.rmtree(cls.cwd, ignore_errors=True)
 
     def call(self, query: str) -> tuple[int, dict]:
         url = f"http://127.0.0.1:{self.port}/serviceability?{query}"
