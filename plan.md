@@ -36,7 +36,7 @@ Response shape:
 ## Decisions on data problems (found by reading the CSV)
 | Row(s) | Problem | Decision | Why |
 |---|---|---|---|
-| `411001` twice (Y,Y,10000 / Y,N,0) | Conflicting duplicates | Merge to the **most restrictive**: serviceable only if all rows say Y, COD only if all rows say Y, `max_cod` = the minimum | A wrong "yes" on COD costs money (failed or unpaid deliveries). A wrong "no" only pushes the order to prepaid. |
+| `411001` twice (Y,Y,10000 / Y,N,0) | Conflicting duplicates | Merge to the **most restrictive**: serviceable only if all rows say Y, COD only if all rows say Y, `max_cod` = the minimum (a blank limit wins, because unknown = deny) | A wrong "yes" on COD costs money (failed or unpaid deliveries). A wrong "no" only pushes the order to prepaid. |
 | `411045` (Y,Y,blank) | COD allowed but no limit | Treat as COD **not** allowed, with reason "COD limit not configured" | Never assume an unlimited cap |
 | `560023`, `560999` (N,Y,…) | Not serviceable, but COD = Y | Not serviceable means COD is false | You can't collect cash where you don't deliver |
 | any | Whitespace or lowercase y/n | Strip and uppercase while loading | Cheap defense |
@@ -50,7 +50,8 @@ Response shape:
 - The CSV path is resolved relative to `app.py`, so it works from any working directory.
 
 ## Checks
-`python -m pytest -q` covers: a happy path, an amount over the limit, the inclusive boundary, a pincode with COD
+`python -m pytest -q` runs unit tests (`test_app.py`) and an end-to-end test (`test_e2e.py`). The E2E test boots
+`app.py` as a real process from another directory on a free port (`PORT` env var) and calls it over HTTP. Together they cover: a happy path, an amount over the limit, the inclusive boundary, a pincode with COD
 disabled, a non-serviceable pincode, an unknown pincode, the merged 411001 duplicate, the blank limit on 411045, the
 560999 contradiction, bad pincode/amount → 400, and a missing amount.
 

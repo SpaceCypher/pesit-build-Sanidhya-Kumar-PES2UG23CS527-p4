@@ -1,4 +1,5 @@
 import csv
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -23,12 +24,13 @@ def load_rules(path: Path = CSV_PATH) -> dict[str, dict[str, Any]]:
             }
             old = rules.get(pin)
             if old:  # duplicate rows: keep the most restrictive answer
-                maxes = [m for m in (old["max_cod"], new["max_cod"]) if m is not None]
                 new = {
                     "city": old["city"],
                     "serviceable": old["serviceable"] and new["serviceable"],
                     "cod_allowed": old["cod_allowed"] and new["cod_allowed"],
-                    "max_cod": min(maxes) if maxes else None,
+                    # blank limit = unknown = strictest, so it wins the merge
+                    "max_cod": None if None in (old["max_cod"], new["max_cod"])
+                    else min(old["max_cod"], new["max_cod"]),
                 }
             rules[pin] = new
     return rules
@@ -77,4 +79,4 @@ def serviceability() -> Any:
 
 
 if __name__ == "__main__":
-    app.run(port=5050)  # 5000 is taken by macOS AirPlay Receiver
+    app.run(port=int(os.environ.get("PORT", 5050)))  # 5000 is taken by macOS AirPlay Receiver
